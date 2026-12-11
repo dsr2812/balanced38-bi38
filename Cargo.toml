@@ -1,0 +1,18 @@
+[package]
+name = "bi38"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.97.0"
+publish = true
+license = "MIT"
+repository = "https://github.com/dsr2812/balanced38-bi38"
+documentation = "https://docs.rs/bi38"
+description = "Zero-free bijective base-38 names (BALANCED38 number-system family)."
+readme = "README.md"
+keywords = ["base38", "zero-free", "bijective", "names", "balanced38"]
+categories = ["mathematics", "no-std"]
+exclude = [".github/**", "oracle/**", ".gitignore"]
+
+[dependencies]
+
+[workspace]
