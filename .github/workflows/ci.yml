@@ -26,3 +26,20 @@ jobs:
         run: cargo build --locked
       - name: Test
         run: cargo test --locked
+
+  package-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.99.0
+      - name: Package, extract, test and oracle
+        run: |
+          cargo package --locked
+          tmp="$(mktemp -d)"
+          tar -xzf target/package/bi38-*.crate -C "$tmp"
+          cd "$tmp"/bi38-*
+          cargo test --locked
+          python3 oracle/zero_free.py

@@ -61,7 +61,10 @@ def main() -> int:
     check(decode("01") == 1, "01 != 1")
     check(decode("38") == 38, "38 != 38")
     check(decode("01-01") == 39, "01-01 != 39")
-    for bad in ("", "00", "39", "01-", "01--01", "1", "０１"):
+    for bad in ("", "-", "--", "0", "00", "000", "39", "99", "001", "01-",
+                "-01", "01--01", "01-00", "00-01", "01-39", "38-01-", "1",
+                "1-1", "01-1", "1-01", "+01", "01+02", " 01", "01 ", "01\t02",
+                "01\n", "01_02", "01.02", "０１", "0１", "01-0１", "001-01"):
         try:
             decode(bad)
         except ValueError:
@@ -103,14 +106,51 @@ def main() -> int:
             below = encode(r - 1)
             check(len(below.split("-")) < k, f"below range k={k}")
 
-    # Boundary k=5..10: low all-ones, high all-38.
-    for k in range(5, 11):
+    # Boundary k=5..13: low all-ones, high all-38.
+    for k in range(5, 14):
         r = (38**k - 1) // 37
         high = (38 ** (k + 1) - 1) // 37 - 1
         check(encode(r).split("-") == ["01"] * k, f"boundary low k={k}")
         check(encode(high).split("-") == ["38"] * k, f"boundary high k={k}")
         check(decode(encode(r)) == r, f"boundary low decode k={k}")
         check(decode(encode(high)) == high, f"boundary high decode k={k}")
+
+    # 16-token limits: valid but wider than u64; 17 tokens refused by decode.
+    r16 = (38**16 - 1) // 37
+    check(encode(r16).split("-") == ["01"] * 16, "16-token low")
+    check(decode(encode(r16)) == r16, "16-token low decode")
+    max16 = (38**17 - 1) // 37 - 1
+    check(encode(max16).split("-") == ["38"] * 16, "16-token high")
+    check(decode(encode(max16)) == max16, "16-token high decode")
+    seventeen = "-".join(["01"] * 17)
+    try:
+        decode(seventeen)
+    except ValueError:
+        pass
+    else:
+        check(False, "17 tokens accepted")
+
+    # Deterministic random u64 round-trip (splitmix64, 20,000 values).
+    mask = (1 << 64) - 1
+    state = 0x123456789ABCDEF0
+
+    def splitmix64(x):
+        x = (x + 0x9E3779B97F4A7C15) & mask
+        z = x
+        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & mask
+        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & mask
+        return x, z ^ (z >> 31)
+
+    random_checked = 0
+    for _ in range(20_000):
+        state, n = splitmix64(state)
+        if n == 0:
+            continue
+        name = encode(n)
+        check(decode(name) == n, f"random round-trip {n}")
+        check(len(name.split("-")) <= 13, f"random length {n}")
+        random_checked += 1
+    check(random_checked == 20_000, f"random count {random_checked}")
 
     # Token-level palindromes <= 10,000: 301.
     r4 = (38**4 - 1) // 37
@@ -129,8 +169,9 @@ def main() -> int:
 
     print("codec: zero refused; 1..=1000 round-trip")
     print("repunit: 1..10 ok")
-    print("range: 1..4 min/max/count; boundary 5..10")
+    print("range: 1..4 min/max/count; boundary 5..13")
     print(f"palindromes: {palindromes} {by_len}")
+    print("limits: 16 tokens; random 20,000 u64 round-trips")
     print("result: ok")
     return 0
 

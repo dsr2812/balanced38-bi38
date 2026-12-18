@@ -9,9 +9,9 @@ evidence comes first. The short version:
 
 `bi38` is the zero-free bijective base-38 name codec of the BALANCED38
 number-system family. It is a 0.1.0 research preview; the exact core has no
-normal dependencies (`no_std` + `alloc`). The house compatibility type still
-carries a compatibility `from_u64(0) -> [1]` sentinel; this crate deliberately
-does not.
+normal dependencies (`no_std` + `alloc`). The house migration (11 December
+2026) removed the old compatibility `from_u64(0) -> [1]` sentinel and
+unchecked `to_u64`; this crate keeps the honest zero-free doors.
 
 ## What is welcome
 
@@ -30,7 +30,7 @@ Open an issue before writing code if you want to:
   API;
 - add a normal dependency (the codec has none, by design);
 - change a theorem or a receipt;
-- touch the house migration (a separate repo).
+- touch other repositories (the house migration is separate).
 
 ## What is not accepted
 

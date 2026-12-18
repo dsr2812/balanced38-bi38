@@ -39,10 +39,10 @@ assert_eq!(parsed, thirty_nine);
 - `new`/`from_slice` reject the empty name, digit `0`, digit `39`, and more
   than 16 tokens.
 
-The house compatibility type still carries a compatibility
-`from_u64(0) -> [1]` and an unchecked `to_u64`; this crate deliberately does
-not. A later house migration can re-export this type and deprecate the
-sentinel.
+The house `Bi38` migration (11 December 2026) removed the old compatibility
+`from_u64(0) -> [1]` sentinel and unchecked `to_u64`; house callers use
+`try_from_u64`/`checked_to_u64` with explicit zero handling. This crate keeps
+that honest zero-free rule.
 
 ## The three theorems
 
@@ -82,10 +82,14 @@ cargo run --example names
 cargo package --offline
 ```
 
-The suite is **6/6**: zero refusal, small round-trips, invalid digits,
-repunit k=1..10, range k=1..4, the **301** palindromes and the wide/parse
-limits (16-token `checked_to_u64`, 17-token parse, leading zeros, `R_4`). The independent Python
-lane is `oracle/zero_free.py`.
+The suite is **12/12**: six unit tests (zero refusal, small round-trips,
+invalid digits, repunit k=1..10, range k=1..4, the **301** palindromes and
+wide/parse limits) plus six integration coverage tests (exhaustive
+single/two-token names, repunit/range/u64/13-token boundaries, 100,000
+deterministic random u64 round-trips, parser/constructor refusal matrix and
+wide/16-token limits). The independent Python lane `oracle/zero_free.py` is
+included in the crate tarball and also checks boundaries, random values and
+token limits.
 
 ## Contributing
 

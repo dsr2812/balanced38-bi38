@@ -62,8 +62,9 @@ the repunit/range/301 checks.
 - Not Lean; the three proofs are paper proofs plus finite code checks.
 - Not ESTABLISHED; that needs external independent replication.
 - No BCS, `weave-num`, gate or `wide_b38` claim.
-- The house compatibility sentinel is outside this crate; a
-  later house migration can deprecate it.
+- The house migration (11 December 2026) removed the old compatibility
+  sentinel and unchecked fold; the house now uses the honest zero-free doors
+  as well.
 
 ## Code checks
 

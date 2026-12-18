@@ -1,6 +1,6 @@
 [package]
 name = "bi38"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.97.0"
 publish = true
@@ -11,7 +11,7 @@ description = "Zero-free bijective base-38 names (BALANCED38 number-system famil
 readme = "README.md"
 keywords = ["base38", "zero-free", "bijective", "names", "balanced38"]
 categories = ["mathematics", "no-std"]
-exclude = [".github/**", "oracle/**", ".gitignore"]
+exclude = [".github/**", ".gitignore"]
 
 [dependencies]
 
